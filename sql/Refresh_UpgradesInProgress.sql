@@ -1,144 +1,91 @@
 USE `ayso1ref_services`;
 
+SET GLOBAL local_infile=1;
+
 SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''));
 
-DROP TABLE IF EXISTS `1.upgradesInProgress`;
+DROP TABLE IF EXISTS `tmp.upgradesInProgress`;
 
-CREATE TABLE `1.upgradesInProgress` (
-  `First_Name` text,
-  `Last_Name` text,
-  `AdminID` VARCHAR(100),
-  `Training` text,
-  `TrainingStatus` text,
-  `AccessDate` text,
-  `TrainingDate` text,
-  `Course Expiry Date` text,
-  `AccreditationExpiryDate` text,
-  `Progress` text,
-  `Email` text,
-  `Region` text  
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+CREATE TEMPORARY TABLE `tmp.upgradesInProgress` (
+    `First_Name` TEXT,
+    `Last_Name` TEXT,
+    `Username` TEXT,
+    `Email` TEXT,
+    `SAR` TEXT,
+    `Region` TEXT,
+    `Archive_Date` TEXT,
+    `Course_ID` TEXT,
+    `Training` TEXT,
+    `Course_Instance_ID` TEXT,
+    `Status` TEXT,
+    `TrainingDate` TEXT,
+    `Completion_Date` TEXT,
+    `Course_Expiry_Date` TEXT,
+    `Accreditation_Expiry_Date` TEXT,
+    `Progress_%` TEXT
+)  ENGINE=INNODB DEFAULT CHARSET=UTF8MB4;
 
--- LOAD DATA LOCAL INFILE '/Users/rick/.CMVolumes/ayso1sra/s1/reports/__sports_connect_reports/_eTrainU_Reports/1U.TrainingStatusReport.csv'
--- 	INTO TABLE `1.upgradesInProgress`   
--- 	FIELDS TERMINATED BY ','   
--- 	ENCLOSED BY '"'  
--- 	LINES TERMINATED BY '\n'
--- 	IGNORE 1 ROWS;  
---     
-ALTER TABLE `1.upgradesInProgress` 
-CHANGE COLUMN `AdminID` `AdminID` VARCHAR(100) NULL DEFAULT NULL FIRST,
-DROP COLUMN `Course Expiry Date`,
-DROP COLUMN `AccreditationExpiryDate`,
-DROP COLUMN `Progress`,
-DROP COLUMN `Email`,
-DROP COLUMN `Region`;
+LOAD DATA LOCAL INFILE '~/Soccer/_data/training-status-report-data.csv'
+	INTO TABLE `tmp.upgradesInProgress`   
+	FIELDS TERMINATED BY ','   
+	ENCLOSED BY '"'  
+	LINES TERMINATED BY '\n'
+	IGNORE 1 ROWS;  
 
-CREATE INDEX `idx_1.upgradesInProgress`  ON `1.upgradesInProgress` (AdminID) COMMENT '' ALGORITHM DEFAULT LOCK DEFAULT;
+SELECT * FROM `tmp.upgradesInProgress`;
 
-UPDATE `1.upgradesInProgress` SET `AdminID` = MID(`AdminID`, 6, 12);
-UPDATE `1.upgradesInProgress` SET `First_Name` = PROPER_CASE(`First_Name`);
-UPDATE `1.upgradesInProgress` SET `Last_Name` = PROPER_CASE(`Last_Name`);
-UPDATE `1.upgradesInProgress` SET `AccessDate` = format_date(LEFT(`AccessDate`,10));
-UPDATE `1.upgradesInProgress` SET `TrainingDate` = format_date(LEFT(`TrainingDate`,10));
-UPDATE `1.upgradesInProgress` SET `Training` = TRIM(`Training`);
+UPDATE `tmp.upgradesInProgress` SET `Username` = MID(`Username`, 6, 12);
+UPDATE `tmp.upgradesInProgress` SET `First_Name` = PROPER_CASE(`First_Name`);
+UPDATE `tmp.upgradesInProgress` SET `Last_Name` = PROPER_CASE(`Last_Name`);
+UPDATE `tmp.upgradesInProgress` SET `TrainingDate` = format_date(SUBSTRING_INDEX(`TrainingDate`, ' ', 1));
 
--- Noah Gallo / 1/D/17 Youth
-DELETE FROM `1.upgradesInProgress` WHERE `AdminID` = '55842-664119' AND NOT `Training` LIKE '%Intermediate Referee%';
+ALTER TABLE `tmp.upgradesInProgress` 
+DROP COLUMN `Archive_Date`,
+DROP COLUMN `Status`,
+DROP COLUMN `Completion_Date`,
+DROP COLUMN `Course_Expiry_Date`,
+DROP COLUMN `Accreditation_Expiry_Date`,
+DROP COLUMN `Course_ID`;
 
-UPDATE `1.upgradesInProgress` SET `Training` = 'National Referee Course' WHERE `Training` LIKE '%National Referee Course%';
-UPDATE `1.upgradesInProgress` SET `Training` = 'Advanced Referee Course' WHERE `Training` LIKE '%Advanced Referee Training%';
-UPDATE `1.upgradesInProgress` SET `Training` = 'Intermediate Referee Course' WHERE `Training` LIKE '%Intermediate Referee%';
-UPDATE `1.upgradesInProgress` SET `Training` = 'Advanced Referee Instructor Course' WHERE `Training` LIKE '%Advanced Referee Instructor Course%';
-UPDATE `1.upgradesInProgress` SET `Training` = 'Intermediate Referee Instructor Course' WHERE `Training` LIKE '%Intermediate Referee Instructor Course%';
-UPDATE `1.upgradesInProgress` SET `Training` = 'Regional Referee Instructor Course' WHERE `Training` LIKE '%Regional Referee Instructor%';
-UPDATE `1.upgradesInProgress` SET `Training` = 'Referee Instructor Evaluator Course' WHERE `Training` LIKE '%Referee Instructor Evaluator Course%';
-UPDATE `1.upgradesInProgress` SET `Training` = 'National Referee Assessor Course' WHERE `Training` LIKE '%National Referee Assessor%';
-UPDATE `1.upgradesInProgress` SET `Training` = 'Referee Assessor Course' WHERE `Training` LIKE '%Referee Assessor Course%';
+ALTER TABLE `tmp.upgradesInProgress` 
+CHANGE COLUMN `Username` `AdminID` VARCHAR(20) NULL DEFAULT NULL FIRST,
+MODIFY COLUMN `SAR` TEXT AFTER `AdminID`,
+ADD COLUMN `Section` text AFTER `SAR`,
+ADD COLUMN `Area` text AFTER `Section`,
+MODIFY COLUMN `Region` TEXT AFTER `Area`;
 
-DELETE FROM `1.upgradesInProgress` WHERE `TrainingStatus` = 'COMPLETE';
+UPDATE `tmp.upgradesInProgress` SET 
+	`Section` = REGEXP_SUBSTR(`SAR`, '[1-9999]+'),
+	`Area` = REGEXP_SUBSTR(`SAR`, '[A-Z]+'),
+	`Region` = REPLACE(`Region`, 'Region ', ''),
+    `SAR`= CONCAT(`Section`, '/', `Area`, '/', `Region`);
 
-INSERT INTO `1.upgradesInProgress` SELECT `AdminID`,
-	`First Name` AS `First_Name`,
-    `Last Name` AS `Last_Name`,
-    `Training`,
-    '' AS `TrainingStatus`,
-    '' AS `AccessDate`,
-    `TrainingDate`
-FROM `1.RefUpgradeCandidates.20220822`
-WHERE `AYSOID` <> '';
+UPDATE `tmp.upgradesInProgress` SET `Region` = REPLACE(`Region`, 'Area 5B', '');
 
-DROP TABLE IF EXISTS `tmp_ref_upgrades`;
+-- ALTER TABLE `tmp.upgradesInProgress` MODIFY `Region` INTEGER;
 
-CREATE  TABLE `tmp_ref_upgrades` SELECT 
-    ref.`AdminID`,
-    ref.`MY`,
-    ref.`SAR`,
-    ref.`Section`,
-    ref.`Area`,
-    ref.`Region`,
-    ref.`First_Name`,
-    ref.`Last_Name`,
-    ref.`DOB`,
-    ref.`Gender`,
-    ref.`Email`,
-    `Training`,
-    `AccessDate`,
-    `TrainingDate`,
-    ref.`CertificationDesc` AS `RefereeCert`,
-    ref.`CertificationDate` AS `RefereeDate`,
-	ri.`CertificationDesc` AS `InstructorCert`,
-	ri.`CertificationDate` AS `InstructorDate`,
-	rie.`CertificationDesc`AS `EvaluatorCert`,
-	rie.`CertificationDate`AS `EvaluatorDate`,
-	ra.`CertificationDesc` AS `AssessorCert`,
-	ra.`CertificationDate` AS `AssessorDate`
-FROM
-    `1.upgradesInProgress` up 
-        LEFT JOIN
-    `crs_rpt_ref_certs` ref ON ref.`AdminID` = up.`AdminID`
-        LEFT JOIN
-	`crs_rpt_ri` ri ON ri.`AdminID` = up.`AdminID`
-        LEFT JOIN
-	`crs_rpt_rie` rie ON rie.`AdminID` = up.`AdminID`
-        LEFT JOIN
-	`crs_rpt_ra` ra ON ra.`AdminID` = up.`AdminID`
-WHERE
-	NOT `Training` IS NULL 
---     AND NOT `TrainingDate` = ""
-    AND NOT ref.`CertificationDesc` LIKE '8U%'
---  	AND `AccessDate` >= DATE_SUB(NOW(), INTERVAL 8 YEAR)
-	AND ref.`MY` >= CONCAT('MY', YEAR(DATE_SUB(NOW(), INTERVAL 4 YEAR)))
-    AND (
-		(`Training` = 'Intermediate Referee Course' AND ref.`CertificationDesc` = 'Regional Referee')
-		OR (`Training` = 'Advanced Referee Course' AND ref.`CertificationDesc` = 'Intermediate Referee')
-        OR (`Training` = 'National Referee Course' AND ref.`CertificationDesc` = 'Advanced Referee')
-		OR (`Training` = 'Regional Referee Instructor Course' AND ref.`CertificationDesc` IN ('Intermediate Referee', 'Advanced Referee', 'National Referee') AND  ri.`CertificationDesc` IS NULL)
-		OR (`Training` = 'Intermediate Referee Instructor Course' AND ref.`CertificationDesc` IN ('Intermediate Referee', 'Advanced Referee', 'National Referee') AND  ri.`CertificationDesc` IS NULL)
-		OR (`Training` = 'Advanced Referee Instructor Course' AND ref.`CertificationDesc` IN ('Advanced Referee', 'National Referee') AND ri.`CertificationDesc` = 'Intermediate Referee Instructor')
-		OR (`Training` = 'Referee Instructor Evaluator Course' AND ref.`CertificationDesc` IN ('Advanced Referee', 'National Referee') AND ri.`CertificationDesc` = 'Advanced Referee Instructor' AND rie.`CertificationDesc` IS NULL)
-		OR (`Training` = 'Referee Assessor Course' AND ref.`CertificationDesc` IN ('Advanced Referee', 'National Referee') AND NOT ra.`CertificationDesc` IN ('National Referee Assessor', 'Referee Assessor'))
-		OR (`Training` = 'National Referee Assessor Course' AND ref.`CertificationDesc` IN ('National Referee') AND NOT ra.`CertificationDesc` = 'National Referee Assessor')
-	);
-        
+UPDATE `tmp.upgradesInProgress` SET `Training`=REPLACE(`Training`, 'EspaÃ±ol', 'Español');
+
+DELETE FROM `tmp.upgradesInProgress` WHERE `Training` LIKE '%Part 3 - Certification%';
+
 DROP TABLE IF EXISTS `crs_rpt_ref_upgrades`;
 
-CREATE TABLE `crs_rpt_ref_upgrades` SELECT DISTINCT * FROM
-    `tmp_ref_upgrades`
-WHERE `Section` = 1;    
-        
+CREATE TABLE `crs_rpt_ref_upgrades` SELECT * FROM
+(SELECT DISTINCT ip.*, rc.`MY`
+ FROM
+    `tmp.upgradesInProgress` ip
+        LEFT JOIN
+    `crs_rpt_ref_certs` rc ON ip.`AdminID` = rc.`AdminID`) g
+WHERE
+	 NOT `Training` IN ('8U Official - Full In-Person Course', 'Regional Referee - Full In-Person Course', 'Regional Referee - Full In-Person Course - (Español) ', 'Regional Referee Companion Course  - Full In-Person Course') /* AND
+     NOT `Progress_%` IN ('100%') AND 
+    `TrainingDate` < DATE_SUB(CURDATE(), INTERVAL 0 DAY) */
+ORDER BY `Section`, `Area`, `Training`, `Region`, `MY` DESC, `Last_Name`, `First_Name`, `TrainingDate`;    
+
+ALTER TABLE `crs_rpt_ref_upgrades`
+MODIFY COLUMN `MY` TEXT AFTER `AdminID`;
+
 SELECT 
     *
 FROM
-    `crs_rpt_ref_upgrades`
-ORDER BY LEFT(`SAR`,3), `Region`, FIELD(`Training`,
-        'National Referee Course',
-        'Advanced Referee Course',
-        'Intermediate Referee Course',
-        'Advanced Referee Instructor Course',
-        'Intermediate Referee Instructor Course',
-        'Regional Referee Instructor Course',
-        'Referee Instructor Evaluator Course',
-        'National Referee Assessor Course',
-        'Referee Assessor Course',
-        ''),  `Last_Name` , `TrainingDate`;     
+    `crs_rpt_ref_upgrades`;

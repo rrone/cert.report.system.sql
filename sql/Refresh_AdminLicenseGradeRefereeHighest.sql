@@ -4,20 +4,8 @@ SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''));
 
 DROP TABLE IF EXISTS `1.AdminLicenseGradeRefereeHighest`;
 
-CREATE TABLE `1.AdminLicenseGradeRefereeHighest` SELECT DISTINCT `AdminID`,
-    `AYSOID`,
-    `MY`,
-    `Section`,
-    `Area`,
-    `Region`,
-    `FirstName` AS `First_Name`,
-    `LastName` AS `Last_Name`,
-    `DOB`,
-    `Gender`,
-    LOWER(`Email`) AS `Email`,
-    `CertificationDesc`,
-    `CertificationDate` FROM
-    `1.AdminLicenseGrade`
+CREATE TABLE `1.AdminLicenseGradeRefereeHighest` SELECT DISTINCT * FROM
+    `crs_admin_info`
 ORDER BY MY DESC, FIELD(`CertificationDesc`,
         'National Referee',
         'National 2 Referee',
@@ -32,55 +20,40 @@ ORDER BY MY DESC, FIELD(`CertificationDesc`,
         '8U Official',
         'U-8 Official & Safe Haven Referee',
         'Z-Online 8U Official',
-        '') , `Area` , `Region` , `Last_Name`;
+        ''), `CertificationDate` ASC, `Area` , `Region`, `Last_Name`;
 
 ALTER TABLE `1.AdminLicenseGradeRefereeHighest` 
 CHANGE COLUMN `DOB` `DOB` VARCHAR(20) NULL DEFAULT NULL ;
+DELETE FROM `1.AdminLicenseGradeRefereeHighest` WHERE `CertificationDesc` = '';
 
-CREATE INDEX `idx_1.AdminLicenseGradeRefereeHighest_AYSOID_AdminID`  ON `1.AdminLicenseGradeRefereeHighest` (AYSOID, AdminID) COMMENT '' ALGORITHM DEFAULT LOCK DEFAULT;
-CREATE INDEX `idx_1.AdminLicenseGradeRefereeHighest_Last_Name_DOB`  ON `1.AdminLicenseGradeRefereeHighest` (Last_Name, DOB) COMMENT '' ALGORITHM DEFAULT LOCK DEFAULT;
+CREATE INDEX `idx_1.AdminLicenseGradeRefereeHighest_AdminID`  ON `1.AdminLicenseGradeRefereeHighest` (AdminID) COMMENT '' ALGORITHM DEFAULT LOCK DEFAULT;
     
 DROP TABLE IF EXISTS `tmpAdminLicenseGradeRefereeHighest`;
 
-CREATE TABLE `tmpAdminLicenseGradeRefereeHighest` SELECT 
-        `AdminID`, 
-        `AYSOID`, 
-        `MY`, 
-        `Section`, 
-        `Area`,
-        `Region`, 
-        `First_Name`,
-        `Last_Name`, 
-        `DOB`, 
-        `Gender`, 
-        LOWER(`Email`) AS `Email`, 
-        `CertificationDesc`, 
-        `CertificationDate`
-        FROM (SELECT *,
-            @rank:=IF(@id = CONCAT(`AdminID`, `Region`), @rank + 1, 1) AS rank,
-            @id:=`AdminID`
+CREATE TABLE `tmpAdminLicenseGradeRefereeHighest` SELECT * FROM
+    (SELECT 
+        *,
+            @rank:=IF(@id = CONCAT(`AdminID`, `Region`), @rank + 1, 1) `rank`,
+            @id:=`AdminID` `id`
     FROM
         (SELECT 
         *
     FROM
-        `1.AdminLicenseGradeRefereeHighest`
-	WHERE NOT `AYSOID` = ''
-    ORDER BY `AdminID` DESC, `Region`) ordered
-    GROUP BY `AdminID`, `Region`) grouped
+        `1.AdminLicenseGradeRefereeHighest`) ordered
+    GROUP BY `AdminID` , `Region`
+    ORDER BY FIELD(`CertificationDesc`, 'National Referee', 'National 2 Referee', 'Advanced Referee', 'Intermediate Referee', 'Regional Referee', 'Regional Referee & Safe Haven Referee', 'Assistant Referee', 'Asst. Referee', 'Assistant Referee & Safe Haven Referee', '8U Official', 'U-8 Official & Safe Haven Referee', 'Z-Online 8U Official', '') , `CertificationDate` ASC) grouped
 WHERE
-    rank = 1
-ORDER BY `Section` , `Area` , `Region` , `Last_Name`;
+    `rank` = 1
+ORDER BY CAST(`Section` AS UNSIGNED), `Area`, CAST(`Region` AS UNSIGNED), `Last_Name`;
 
-INSERT INTO `tmpAdminLicenseGradeRefereeHighest` SELECT * 
-FROM `1.AdminLicenseGradeRefereeHighest`
-WHERE `AYSOID` = '';
+ALTER TABLE `tmpAdminLicenseGradeRefereeHighest` 
+DROP COLUMN `rank`,
+DROP COLUMN `id`;
 
 DROP TABLE IF EXISTS `1.AdminLicenseGradeRefereeHighest`;
 
 ALTER TABLE `tmpAdminLicenseGradeRefereeHighest` 
 RENAME TO  `1.AdminLicenseGradeRefereeHighest`;
-
-DELETE FROM `1.AdminLicenseGradeRefereeHighest` WHERE `CertificationDesc` = '';
 
 SELECT 
     *

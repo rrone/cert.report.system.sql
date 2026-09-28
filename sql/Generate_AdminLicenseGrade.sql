@@ -4,23 +4,11 @@ SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''));
 
 DROP TABLE IF EXISTS `1.AdminLicenseGrade`;
 
-CREATE TABLE `1.AdminLicenseGrade` SELECT `AdminID`,
-    `AYSOID`,
-    `MY`,
-    EXTRACTNUMBER(`League`) AS `Section`,
-    RIGHT(`League`, 1) AS `Area`,
-    EXTRACTNUMBER(`Club`) AS `Region`,
-    `FirstName`,
-    `LastName`,
-    FORMAT_DATE(`DOB`) AS `DOB`,
-    `GenderCode` AS `Gender`,
-    `Email`,
-    `refGrade1` AS `CertificationDesc`,
-    FORMAT_DATE(`refObtainDate1`) AS `CertificationDate` FROM
-    `AdminCredentialsStatusDynamic`;
+CREATE TABLE `1.AdminLicenseGrade` SELECT *
+    FROM
+    `1.AdminInfo`;
 
 CREATE INDEX `idx_1.AdminLicenseGrade_AdminID`  ON `1.AdminLicenseGrade` (AdminID) COMMENT '' ALGORITHM DEFAULT LOCK DEFAULT;
-CREATE INDEX `idx_1.AdminLicenseGrade_AYSOID_AdminID`  ON `1.AdminLicenseGrade` (AYSOID, AdminID) COMMENT '' ALGORITHM DEFAULT LOCK DEFAULT;
 
 DELETE FROM `1.AdminLicenseGrade` 
 WHERE
@@ -66,7 +54,7 @@ UPDATE `1.AdminLicenseGrade` SET `MY` = 'MY2017' WHERE `MY` IS NULL;
     
 /* Jason Jimenez */
 -- UPDATE `1.AdminLicenseGrade` SET CertificationDesc = 'Intermediate Referee', CertificationDate='2023-05-23' WHERE AdminID = '24651-567375';     
-    
+   
 DELETE FROM `1.AdminLicenseGrade` 
 WHERE NOT `CertificationDesc` LIKE '%Referee%'
 	AND NOT `CertificationDesc` LIKE '%Official%';
@@ -76,40 +64,40 @@ UPDATE `1.AdminLicenseGrade`  SET `CertificationDesc` = '8U Official' WHERE `Cer
 
 UPDATE `1.AdminLicenseGrade` 
 SET 
-    `LastName` = REPLACE(`LastName`, '-merged', '')
+    `Last_Name` = REPLACE(`Last_Name`, '-merged', '')
 WHERE
-    INSTR(`LastName`, '-merged') > 0;
+    INSTR(`Last_Name`, '-merged') > 0;
 
 DROP TABLE IF EXISTS `AdminLicenseGrade`;
 
 CREATE TABLE `AdminLicenseGrade` SELECT DISTINCT `AdminID`,
-	`AYSOID`,
+    `MY`, 
     `Section`,
     `Area`,
     `Region`,
-    `FirstName`,
-    `LastName`,
+    `First_Name`,
+    `Last_Name`,
     `DOB`,
     `Gender`,
     `Email`,
     `CertificationDesc`,
-    `CertificationDate`,
-    `MY` FROM
+    `CertificationDate`
+    FROM
     (SELECT 
         *,
-            @rank:=IF(@id = CONCAT(`AdminID`, `Region`) AND `MY` < @my, @rank + 1, 1) AS rank,
-            @id:=CONCAT(`AdminID`, `Region`),
+            @rank:=IF(@id = CONCAT(`AdminID`) AND `MY` < @my, @rank + 1, 1) `rank`,
+            @id:=CONCAT(`AdminID`),
             @my:=`MY`
     FROM
         (SELECT 
         *
     FROM
         `1.AdminLicenseGrade`
-    ORDER BY `AdminID`, `MY` DESC) ordered
-    GROUP BY `AdminID`, `Region`, FIELD(`CertificationDesc`, 'National Referee', 'National 2 Referee', 'Advanced Referee', 'Intermediate Referee', 'Regional Referee', 'Regional Referee & Safe Haven Referee', 'Assistant Referee', 'Assistant Referee & Safe Haven Referee', '8U Official', 'U-8 Official & Safe Haven Referee', 'Z-Online 8U Official', '')) grouped
-    WHERE rank = 1
+    ORDER BY `AdminID`, `MY` DESC, FIELD(`CertificationDesc`, 'National Referee', 'National 2 Referee', 'Advanced Referee', 'Intermediate Referee', 'Regional Referee', 'Regional Referee & Safe Haven Referee', 'Assistant Referee', 'Assistant Referee & Safe Haven Referee', '8U Official', 'U-8 Official & Safe Haven Referee', 'Z-Online 8U Official', ''),`CertificationDate`ASC) ordered
+    GROUP BY `AdminID`) grouped
+    WHERE  `rank` = 1
 		AND `AdminID` <> ''
-    ORDER BY FIELD(`CertificationDesc`, 'National Referee', 'National 2 Referee', 'Advanced Referee', 'Intermediate Referee', 'Regional Referee', 'Regional Referee & Safe Haven Referee', 'Assistant Referee', 'Asst. Referee', 'Assistant Referee & Safe Haven Referee', '8U Official', 'U-8 Official & Safe Haven Referee', 'Z-Online 8U Official', ''), `Area`, `Region`, `LastName`;
+    ORDER BY CAST(`Section` AS UNSIGNED), `Area` , CAST(`Region` AS UNSIGNED), `Last_Name`, FIELD(`CertificationDesc`, 'National Referee', 'National 2 Referee', 'Advanced Referee', 'Intermediate Referee', 'Regional Referee', 'Regional Referee & Safe Haven Referee', 'Assistant Referee', 'Asst. Referee', 'Assistant Referee & Safe Haven Referee', '8U Official', 'U-8 Official & Safe Haven Referee', 'Z-Online 8U Official', ''), `Area`, `Region`, `Last_Name`;
 
 DROP TABLE IF EXISTS `1.AdminLicenseGrade`;
 
@@ -132,4 +120,4 @@ ORDER BY `MY` DESC , FIELD(`CertificationDesc`,
         '8U Official',
         'U-8 Official & Safe Haven Referee',
         'Z-Online 8U Official',
-        '') , `Area` , `Region` , `LastName`;
+        '') , `Area` , `Region` , `Last_Name`;

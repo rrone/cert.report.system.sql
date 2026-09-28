@@ -1,5 +1,7 @@
 USE `ayso1ref_services`;
 
+SET GLOBAL local_infile=1;
+
 SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''));
 
 -- DROP TABLE IF EXISTS `1.Completed_Upgrades`;
@@ -22,17 +24,17 @@ SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''));
 --   `Day` text,
 --   `Month` text,
 --   `Year` text
--- ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+-- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 -- 
 -- 
--- LOAD DATA LOCAL INFILE '~/.CMVolumes/ayso1sra/s1/upgrades/__database/completed.20230830.csv'
+-- LOAD DATA LOCAL INFILE '\\Mac\CloudMounter-ayso1sra\s1\upgrades\__database\completed.20230830.csv'
 -- 	INTO TABLE `1.Completed_Upgrades`
 -- 	FIELDS TERMINATED BY ','   
 -- 	OPTIONALLY ENCLOSED BY '"'  
 -- 	LINES TERMINATED BY '\n'
 -- 	IGNORE 1 ROWS;  
 
-LOAD DATA LOCAL INFILE '~/.CMVolumes/ayso1sra/s1/upgrades/__database/upgrade.labels.csv'
+LOAD DATA LOCAL INFILE '~/Library/CloudStorage/CloudMounter-ayso1sra/s1/upgrades/__database/upgrade.labels.csv'
 	INTO TABLE `1.Completed_Upgrades`
 	FIELDS TERMINATED BY ','   
 	OPTIONALLY ENCLOSED BY '"'  
