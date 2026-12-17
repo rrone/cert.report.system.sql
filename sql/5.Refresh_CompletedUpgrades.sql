@@ -34,7 +34,7 @@ SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''));
 -- 	LINES TERMINATED BY '\n'
 -- 	IGNORE 1 ROWS;  
 
-LOAD DATA LOCAL INFILE '~/Library/CloudStorage/CloudMounter-ayso1sra/s1/upgrades/__database/upgrade.labels.csv'
+LOAD DATA LOCAL INFILE '/Users/rickr/Library/CloudStorage/CloudMounter-ayso1sra/s1/upgrades/__database/upgrade.labels.csv'
 	INTO TABLE `1.Completed_Upgrades`
 	FIELDS TERMINATED BY ','   
 	OPTIONALLY ENCLOSED BY '"'  

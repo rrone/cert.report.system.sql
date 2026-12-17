@@ -52,7 +52,7 @@ CREATE TABLE `AdminCredentialsStatusDynamic` (
 
 /* Section 1 data */
 
-LOAD DATA LOCAL INFILE '~/Soccer/_data/1.2026.AdminCredentialsStatusDynamic.csv'
+LOAD DATA LOCAL INFILE '/Users/rickr/Soccer/_data/1.2026.AdminCredentialsStatusDynamic.csv'
 	INTO TABLE `AdminCredentialsStatusDynamic`   
 	FIELDS TERMINATED BY ','   
 	ENCLOSED BY ''  
@@ -105,7 +105,7 @@ CREATE TEMPORARY TABLE `tmp_AdminCredentialsStatusDynamic` (
     `ExpirationDateC` TEXT
 )  ENGINE=INNODB DEFAULT CHARSET=utf8mb4;    
   
--- LOAD DATA LOCAL INFILE '~/Soccer/_data/70.2026.AdminCredentialsStatusDynamic.csv'
+-- LOAD DATA LOCAL INFILE '/Users/rickr/Soccer/_data/70.2026.AdminCredentialsStatusDynamic.csv'
 -- 	INTO TABLE `tmp_AdminCredentialsStatusDynamic`   
 -- 	FIELDS TERMINATED BY ','   
 -- 	ENCLOSED BY ''  
@@ -120,7 +120,7 @@ CREATE TEMPORARY TABLE `tmp_AdminCredentialsStatusDynamic` (
 
 -- TRUNCATE TABLE `tmp_AdminCredentialsStatusDynamic`;
 
-LOAD DATA LOCAL INFILE '~/Soccer/_data/1.2025.AdminCredentialsStatusDynamic.csv'
+LOAD DATA LOCAL INFILE '/Users/rickr/Soccer/_data/1.2025.AdminCredentialsStatusDynamic.csv'
 	INTO TABLE `tmp_AdminCredentialsStatusDynamic`   
 	FIELDS TERMINATED BY ','   
 	ENCLOSED BY ''  
@@ -135,7 +135,7 @@ WHERE a.`AdminID` IS NULL;
 
 TRUNCATE TABLE `tmp_AdminCredentialsStatusDynamic`;
 
-LOAD DATA LOCAL INFILE '~/Soccer/_data/70.2025.AdminCredentialsStatusDynamic.csv'
+LOAD DATA LOCAL INFILE '/Users/rickr/Soccer/_data/70.2025.AdminCredentialsStatusDynamic.csv'
 	INTO TABLE `tmp_AdminCredentialsStatusDynamic`   
 	FIELDS TERMINATED BY ','   
 	ENCLOSED BY ''  
@@ -150,7 +150,7 @@ WHERE a.`AdminID` IS NULL;
 
 TRUNCATE TABLE `tmp_AdminCredentialsStatusDynamic`;
 
-LOAD DATA LOCAL INFILE '~/Soccer/_data/1.2024.AdminCredentialsStatusDynamic.csv'
+LOAD DATA LOCAL INFILE '/Users/rickr/Soccer/_data/1.2024.AdminCredentialsStatusDynamic.csv'
 	INTO TABLE `tmp_AdminCredentialsStatusDynamic`   
 	FIELDS TERMINATED BY ','   
 	ENCLOSED BY ''  
@@ -165,7 +165,7 @@ WHERE a.`AdminID`  IS NULL;
 
 TRUNCATE TABLE `tmp_AdminCredentialsStatusDynamic`;
 
-LOAD DATA LOCAL INFILE '~/Soccer/_data/70.2024.AdminCredentialsStatusDynamic.csv'
+LOAD DATA LOCAL INFILE '/Users/rickr/Soccer/_data/70.2024.AdminCredentialsStatusDynamic.csv'
 	INTO TABLE `tmp_AdminCredentialsStatusDynamic`   
 	FIELDS TERMINATED BY ','   
 	ENCLOSED BY ''  
@@ -180,7 +180,7 @@ WHERE a.`AdminID` IS NULL;
 
 TRUNCATE TABLE `tmp_AdminCredentialsStatusDynamic`;
 
-LOAD DATA LOCAL INFILE '~/Soccer/_data/1.2023.AdminCredentialsStatusDynamic.csv'
+LOAD DATA LOCAL INFILE '/Users/rickr/Soccer/_data/1.2023.AdminCredentialsStatusDynamic.csv'
 	INTO TABLE `tmp_AdminCredentialsStatusDynamic`   
 	FIELDS TERMINATED BY ','   
 	ENCLOSED BY ''  
@@ -195,7 +195,7 @@ WHERE a.`AdminID` IS NULL;
 
 TRUNCATE TABLE `tmp_AdminCredentialsStatusDynamic`;
 
-LOAD DATA LOCAL INFILE '~/Soccer/_data/70.2023.AdminCredentialsStatusDynamic.csv'
+LOAD DATA LOCAL INFILE '/Users/rickr/Soccer/_data/70.2023.AdminCredentialsStatusDynamic.csv'
 	INTO TABLE `tmp_AdminCredentialsStatusDynamic`   
 	FIELDS TERMINATED BY ','   
 	ENCLOSED BY ''  
@@ -210,7 +210,7 @@ WHERE a.`AdminID` IS NULL;
 
 TRUNCATE TABLE `tmp_AdminCredentialsStatusDynamic`;
 
-LOAD DATA LOCAL INFILE '~/Soccer/_data/1.2022.AdminCredentialsStatusDynamic.csv'
+LOAD DATA LOCAL INFILE '/Users/rickr/Soccer/_data/1.2022.AdminCredentialsStatusDynamic.csv'
 	INTO TABLE `tmp_AdminCredentialsStatusDynamic`   
 	FIELDS TERMINATED BY ','   
 	ENCLOSED BY ''  
@@ -225,7 +225,7 @@ WHERE a.`AdminID` IS NULL;
 
 TRUNCATE TABLE `tmp_AdminCredentialsStatusDynamic`;
 
-LOAD DATA LOCAL INFILE '~/Soccer/_data/70.2022.AdminCredentialsStatusDynamic.csv'
+LOAD DATA LOCAL INFILE '/Users/rickr/Soccer/_data/70.2022.AdminCredentialsStatusDynamic.csv'
 	INTO TABLE `tmp_AdminCredentialsStatusDynamic`   
 	FIELDS TERMINATED BY ','   
 	ENCLOSED BY ''  
@@ -240,7 +240,7 @@ WHERE a.`AdminID` IS NULL;
 
 TRUNCATE TABLE `tmp_AdminCredentialsStatusDynamic`;
 
-LOAD DATA LOCAL INFILE '~/Soccer/_data/1.2021.AdminCredentialsStatusDynamic.csv'
+LOAD DATA LOCAL INFILE '/Users/rickr/Soccer/_data/1.2021.AdminCredentialsStatusDynamic.csv'
 	INTO TABLE `tmp_AdminCredentialsStatusDynamic`   
 	FIELDS TERMINATED BY ','   
 	ENCLOSED BY ''  
@@ -256,28 +256,28 @@ WHERE a.`AdminID`IS NULL;
 /* obsolete Section 1 data */
 
 /*    
-LOAD DATA LOCAL INFILE '~/Soccer/_data/1.2020.AdminCredentialsStatusDynamic.csv'
+LOAD DATA LOCAL INFILE '/Users/rickr/Soccer/_data/1.2020.AdminCredentialsStatusDynamic.csv'
 	INTO TABLE `AdminCredentialsStatusDynamic`   
 	FIELDS TERMINATED BY ','   
 	ENCLOSED BY ''  
 	LINES TERMINATED BY '\n'
 	IGNORE 1 ROWS;  
    
-LOAD DATA LOCAL INFILE '~/Soccer/_data/1.2019.AdminCredentialsStatusDynamic.csv'
+LOAD DATA LOCAL INFILE '/Users/rickr/Soccer/_data/1.2019.AdminCredentialsStatusDynamic.csv'
 	INTO TABLE `AdminCredentialsStatusDynamic`   
 	FIELDS TERMINATED BY ','   
 	ENCLOSED BY ''  
 	LINES TERMINATED BY '\n'
 	IGNORE 1 ROWS;  
     
-LOAD DATA LOCAL INFILE '~/Soccer/_data/1.2018.AdminCredentialsStatusDynamic.csv'
+LOAD DATA LOCAL INFILE '/Users/rickr/Soccer/_data/1.2018.AdminCredentialsStatusDynamic.csv'
 	INTO TABLE `AdminCredentialsStatusDynamic`   
 	FIELDS TERMINATED BY ','   
 	ENCLOSED BY ''  
 	LINES TERMINATED BY '\n'
 	IGNORE 1 ROWS;  
     
-LOAD DATA LOCAL INFILE '~/Soccer/_data/1.2017.AdminCredentialsStatusDynamic.csv'
+LOAD DATA LOCAL INFILE '/Users/rickr/Soccer/_data/1.2017.AdminCredentialsStatusDynamic.csv'
 	INTO TABLE `AdminCredentialsStatusDynamic`   
 	FIELDS TERMINATED BY ','   
 	ENCLOSED BY ''  

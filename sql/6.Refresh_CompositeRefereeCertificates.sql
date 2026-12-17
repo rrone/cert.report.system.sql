@@ -95,6 +95,13 @@ FROM
 ORDER BY `MY` DESC, `Section`, `Area`, `Region`;
 
 ALTER TABLE `crs_rpt_ref_certs` 
+CHANGE COLUMN `Region` `Region` VARCHAR(20) CHARACTER SET 'utf8mb4' COLLATE 'utf8mb4_0900_ai_ci' NULL DEFAULT NULL ;
+UPDATE `crs_rpt_ref_certs` SET `Region` = ABS(`Region`);
+
+ALTER TABLE `crs_rpt_ref_certs` 
+ADD INDEX `idx_crs_rpt_ref_certs_AdminID` (`AdminID` ASC, `Region` ASC, `Section` ASC, `Area` ASC, `First_Name` ASC, `Last_Name` ASC) VISIBLE;
+
+ALTER TABLE `crs_rpt_ref_certs` 
 ADD COLUMN `SAR` TEXT NULL AFTER `MY`, 
 CHANGE COLUMN `Cell_Phone` `Cell_Phone` LONGTEXT CHARACTER SET 'utf8mb4' COLLATE 'utf8mb4_0900_ai_ci' NOT NULL AFTER `Zipcode`;
 

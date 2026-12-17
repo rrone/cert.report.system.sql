@@ -7,30 +7,30 @@ SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''));
 DROP TABLE IF EXISTS `all.AdminInfo`;
 
 CREATE TABLE `all.AdminInfo` (
-    ﻿Textbox7 TEXT,
-    Textbox80 TEXT,
-    Textbox9 TEXT,
-    Textbox17 TEXT,
-    Section TEXT,
-    Area TEXT,
-    Club_ID TEXT,
-    Admin_ID TEXT,
-    AdminID TEXT,
-    AdminAltID TEXT,
-    First_Name TEXT,
-    Last_Name TEXT,
-    DOB TEXT,
-    Gender TEXT,
-    Email TEXT,
-    Address TEXT,
-    City TEXT,
-    PostalCode TEXT,
-    LicenseLevel TEXT,
-    Risk_Submit_Date TEXT,
-    MY TEXT
+    `Textbox7` TEXT,
+    `Textbox80` TEXT,
+    `Textbox9` TEXT,
+    `Textbox17` TEXT,
+    `Section` TEXT,
+    `Area` TEXT,
+    `Club_ID` TEXT,
+    `Admin_ID` TEXT,
+    `AdminID` TEXT,
+    `AdminAltID` TEXT,
+    `First_Name` TEXT,
+    `Last_Name` TEXT,
+    `DOB` TEXT,
+    `Gender` TEXT,
+    `Email` TEXT,
+    `Address` TEXT,
+    `City` TEXT,
+    `PostalCode` TEXT,
+    `LicenseLevel` TEXT,
+    `Risk_Submit_Date` TEXT,
+    `MY` TEXT
 )  ENGINE=INNODB DEFAULT CHARSET=UTF8MB4;
 
-LOAD DATA LOCAL INFILE '~/Soccer/_data/all.2026.AdminLicenseGrade.csv'
+LOAD DATA LOCAL INFILE '/Users/rickr/Soccer/_data/all.2026.AdminLicenseGrade.csv'
 	INTO TABLE `all.AdminInfo`   
 	FIELDS TERMINATED BY ','   
 	ENCLOSED BY '"'  
@@ -64,7 +64,7 @@ CREATE TEMPORARY TABLE `tmp.AdminInfo` (
   `MY` text
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-LOAD DATA LOCAL INFILE '~/Soccer/_data/all.2025.AdminLicenseGrade.csv'
+LOAD DATA LOCAL INFILE '/Users/rickr/Soccer/_data/all.2025.AdminLicenseGrade.csv'
 	INTO TABLE `tmp.AdminInfo`   
 	FIELDS TERMINATED BY ','   
 	ENCLOSED BY '"'  
@@ -80,7 +80,7 @@ WHERE a.`AdminID` IS NULL;
 
 TRUNCATE TABLE `tmp.AdminInfo`;
 
-LOAD DATA LOCAL INFILE '~/Soccer/_data/all.2024.AdminLicenseGrade.csv'
+LOAD DATA LOCAL INFILE '/Users/rickr/Soccer/_data/all.2024.AdminLicenseGrade.csv'
 	INTO TABLE `tmp.AdminInfo`   
 	FIELDS TERMINATED BY ','   
 	ENCLOSED BY '"'  
@@ -96,7 +96,7 @@ WHERE a.`AdminID` IS NULL;
 
 TRUNCATE TABLE `tmp.AdminInfo`;
 
-LOAD DATA LOCAL INFILE '~/Soccer/_data/all.2023.AdminLicenseGrade.csv'
+LOAD DATA LOCAL INFILE '/Users/rickr/Soccer/_data/all.2023.AdminLicenseGrade.csv'
 	INTO TABLE `tmp.AdminInfo`   
 	FIELDS TERMINATED BY ','   
 	ENCLOSED BY '"'  
@@ -110,7 +110,7 @@ FROM `tmp.AdminInfo`   b
 LEFT JOIN `all.AdminInfo` a ON b.`AdminID` = a.`AdminID`
 WHERE a.`AdminID` IS NULL;
     
-LOAD DATA LOCAL INFILE '~/Soccer/_data/all.2022.AdminLicenseGrade.csv'
+LOAD DATA LOCAL INFILE '/Users/rickr/Soccer/_data/all.2022.AdminLicenseGrade.csv'
 	INTO TABLE `tmp.AdminInfo`   
 	FIELDS TERMINATED BY ','   
 	ENCLOSED BY '"'  
@@ -124,7 +124,7 @@ FROM `tmp.AdminInfo`   b
 LEFT JOIN `all.AdminInfo` a ON b.`AdminID` = a.`AdminID`
 WHERE a.`AdminID` IS NULL;
        
-LOAD DATA LOCAL INFILE '~/Soccer/_data/1.2021.AdminLicenseGrade.csv'
+LOAD DATA LOCAL INFILE '/Users/rickr/Soccer/_data/1.2021.AdminLicenseGrade.csv'
 	INTO TABLE `tmp.AdminInfo`   
 	FIELDS TERMINATED BY ','   
 	ENCLOSED BY '"'  
@@ -138,7 +138,7 @@ FROM `tmp.AdminInfo`   b
 LEFT JOIN `all.AdminInfo` a ON b.`AdminID` = a.`AdminID`
 WHERE a.`AdminID` IS NULL;
 
-LOAD DATA LOCAL INFILE '~/Soccer/_data/1.2020.AdminLicenseGrade.csv'
+LOAD DATA LOCAL INFILE '/Users/rickr/Soccer/_data/1.2020.AdminLicenseGrade.csv'
 	INTO TABLE `tmp.AdminInfo`   
 	FIELDS TERMINATED BY ','   
 	ENCLOSED BY '"'  
@@ -158,7 +158,7 @@ DROP COLUMN `AdminAltID`,
 DROP COLUMN `Textbox17`,
 DROP COLUMN `Textbox9`,
 DROP COLUMN `Textbox80`,
-DROP COLUMN `﻿Textbox7`,
+DROP COLUMN `Textbox7`,
 CHANGE COLUMN `Club_ID` `Region` TEXT NULL DEFAULT NULL,
 ADD COLUMN `State` TEXT NULL AFTER `City`,
 CHANGE COLUMN `Risk_Submit_Date` `CertificationDate` TEXT NULL DEFAULT NULL,
